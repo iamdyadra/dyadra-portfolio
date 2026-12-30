@@ -254,6 +254,14 @@ main > .alur { background: var(--biru); color: #fff; overflow: clip; }
 .kotak-rak { transition: opacity 0.2s 0.7s; }
 .denah > g:not([class]) { cursor: pointer; }
 
+foreignObject.kiri { text-align: right; }
+/* Di HP gambar tetap terlihat saat daftar di bawahnya dipilih. */
+@media (max-width: 59.99rem) and (min-height: 34rem) {
+  .denah { position: sticky; top: 3.5rem; z-index: 1; align-self: start; max-height: 42vh; background: var(--biru); }
+}
+
+@media (min-width: 80rem) { .alur .denah { width: calc(100% + 4rem); margin-right: -4rem; } }
+
 /* Akurasi sebagai deretan kotak */
 .akurasi-rak { display: flex; gap: 4px; margin-bottom: 0.75rem; }
 .akurasi-rak i { flex: 1; max-width: 3rem; height: 1.25rem; border-radius: 2px; background: var(--biru); transition: background-color 0.2s; }
@@ -262,7 +270,7 @@ main > .alur { background: var(--biru); color: #fff; overflow: clip; }
 
 @media (min-width: 60rem) {
   .alur-isi { grid-template-columns: 5fr 7fr; gap: 3rem; align-items: center; }
-  .denah { grid-row: auto; width: calc(100% + 4rem); margin-inline: 0 -4rem; }
+  .denah { grid-row: auto; width: calc(100% + 1.5rem); margin-inline: 0 -1.5rem; }
   .langkah-alur { min-height: 26rem; border-bottom: 0; }
   .akurasi { min-width: 20rem; }
 }

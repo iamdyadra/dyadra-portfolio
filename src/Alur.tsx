@@ -145,7 +145,8 @@ export function Alur() {
           <g className="gerak" style={{ transform: `translate(${fx}px,${fy}px)` }}><Forklift muat={ke !== 1} /></g>
           <g className="gerak penunjuk" style={{ transform: `translate(${cx}px,${cy}px)` }}>
             <path d="M0 0 L23 9 L12.8 12.8 L9 23 Z" fill={KUNING} stroke={TINTA} strokeOpacity=".25" strokeLinejoin="round" />
-            <foreignObject x="17" y="19" width="300" height="60"><b>{kini.nama}</b></foreignObject>
+            {/* Dua tempat paling kanan: label di kiri atas panah supaya tidak terpotong tepi. */}
+            <foreignObject x={ke > 1 ? -304 : 17} y={ke > 1 ? -42 : 19} width="300" height="60" className={ke > 1 ? 'kiri' : undefined}><b>{kini.nama}</b></foreignObject>
           </g>
         </svg>
       </div>
