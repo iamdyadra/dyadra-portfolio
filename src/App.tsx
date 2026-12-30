@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { Alur } from './Alur';
 import { konten, type Catatan, type Pekerjaan } from './content';
 import foto from './foto.jpg';
 import { pasangPengikut } from './intro/ikuti';
 import { putarLagi } from './intro/intro';
+import { pasangSeret } from './intro/seret';
 import { Kontak, tautanWhatsApp } from './Kontak';
 import { CekStok } from './stok/CekStok';
 
@@ -20,6 +22,7 @@ export function App() {
       <Navigasi />
       <main id="isi">
         <Profil />
+        <Alur />
         <Pengalaman />
         <CekStok />
         <Kontak />
@@ -68,16 +71,30 @@ function Navigasi() {
   );
 }
 
+/** Tiap huruf berdiri sendiri supaya bisa digeser. Pembaca layar membaca nama utuhnya. */
+const Huruf = ({ teks }: { teks: string }) =>
+  [...teks].map((h, i) => (h === ' ' ? ' ' : <span key={i} className="hn">{h}</span>));
+
 function Profil() {
   const area = useRef<HTMLDivElement>(null);
-  useEffect(() => pasangPengikut(area.current!), []);
+  useEffect(() => {
+    const seret = pasangSeret(area.current!);
+    const copot = pasangPengikut(area.current!, seret);
+    return () => {
+      copot();
+      seret.copot();
+    };
+  }, []);
   const [kini, lalu] = konten.pekerjaan;
   return (
     <section id="profil" className="lebar profil" aria-labelledby="nama">
       <div ref={area} className="area-nama">
         <h1 id="nama">
-          <span id="nama-depan">{konten.nama.depan}</span> <span className="nama-belakang">{konten.nama.belakang}</span>
+          <span className="layar-pembaca">{konten.nama.depan} {konten.nama.belakang}</span>
+          <span id="nama-depan" aria-hidden="true"><Huruf teks={konten.nama.depan} /></span>
+          <span className="nama-belakang" aria-hidden="true"><Huruf teks={konten.nama.belakang} /></span>
         </h1>
+        <p className="petunjuk redup butuh-js" aria-hidden="true"><span className="untuk-mouse">Coba tarik salah satu hurufnya.</span><span className="untuk-jari">Tahan satu huruf, lalu geser.</span></p>
       </div>
       <div className="pembuka">
         <img src={foto} width={152} height={202} alt={`Foto ${konten.nama.depan}`} />
@@ -91,6 +108,7 @@ function Profil() {
         <div className="aksi">
           <a className="tombol utama" href={tautanWhatsApp} target="_blank" rel="noopener">Hubungi lewat WhatsApp</a>
           <a className="tombol" href="#pengalaman">Lihat pengalaman</a>
+          <a className="tombol unduh-cv" href="./CV-Dyadra-Tsaafiek-Pindho-Resi.pdf" download>Unduh CV</a>
         </div>
       </div>
       <div className="tentang">

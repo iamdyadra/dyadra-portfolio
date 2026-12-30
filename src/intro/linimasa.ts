@@ -19,20 +19,6 @@ export const WAKTU = {
   mulaiSingkat: 2100,
 } as const;
 
-/**
- * Posisi tiap huruf "Dyadra" (satuan em), diukur dari Overpass ExtraBold lengkap dengan kerning,
- * supaya huruf yang mendarat satu per satu persis menutupi judul asli di halaman.
- */
-export const HURUF_NAMA = [
-  { huruf: 'D', x: 0, lebar: 0.6965 },
-  { huruf: 'y', x: 0.6965, lebar: 0.556 },
-  { huruf: 'a', x: 1.2525, lebar: 0.569 },
-  { huruf: 'd', x: 1.8215, lebar: 0.582 },
-  { huruf: 'r', x: 2.4035, lebar: 0.418 },
-  { huruf: 'a', x: 2.8215, lebar: 0.5675 },
-] as const;
-export const LEBAR_NAMA = 3.389;
-
 export const LABEL = [
   'Stok', 'Inbound', 'Outbound', 'SAP', 'WMS', 'Stock card',
   'Forklift', 'Reach truck', 'Laporan', 'Pengiriman', 'Penerimaan', 'Layout',
@@ -40,9 +26,15 @@ export const LABEL = [
 
 type Titik = { x: number; y: number };
 
+export type Kotak = { x: number; y: number; w: number; h: number };
+/** Satu huruf judul seperti terukur di halaman, relatif terhadap pojok kiri atas blok nama. */
+export type HurufJudul = Kotak & { huruf: string; ukuran: number; baris: number };
+export type BlokNama = { w: number; h: number; huruf: HurufJudul[] };
+
 export type Cursor = {
   id: number;
-  jenis: 'huruf' | 'balok';
+  /** Nomor huruf yang dibawa. */
+  bawa: number[];
   label: string;
   warna: string;
   mulai: number;
@@ -61,19 +53,14 @@ export type Cursor = {
   geser: number;
 };
 
-export type Kotak = { x: number; y: number; w: number; h: number };
-export type Balok = Kotak & { cursor: number; warna: string };
-
 export type Adegan = {
   W: number;
   H: number;
-  ukuranHuruf: number;
-  tinggiBaris: number;
+  /** Perbesaran nama terhadap ukuran aslinya di halaman. */
+  skala: number;
   nama: Kotak;
+  huruf: HurufJudul[];
   cursor: Cursor[];
-  balok: Balok[];
-  rak: Kotak;
-  hurufTerakhir: number;
 };
 
 const jepit = (v: number, a: number, b: number) => {
@@ -99,72 +86,50 @@ function acak(benih: number) {
   };
 }
 
-/** Susun adegan untuk satu ukuran layar. hemat = 7 pembawa balok untuk perangkat lambat. */
-export function buatAdegan(W: number, H: number, rasioBaris: number, warna: readonly string[], hemat = false): Adegan {
+/**
+ * Susun adegan untuk satu ukuran layar. Susunan hurufnya persis judul di halaman, hanya diperbesar,
+ * jadi dua baris nama mendarat bersamaan dengan satu gerakan.
+ * hemat = huruf kecil dibawa berpasangan, untuk perangkat lambat.
+ */
+export function buatAdegan(W: number, H: number, blok: BlokNama, warna: readonly string[], hemat = false): Adegan {
   const r = acak(20261230);
-  const ukuranHuruf = Math.min((W * 0.74) / LEBAR_NAMA, H * 0.26, 200);
-  const tinggiBaris = ukuranHuruf * rasioBaris;
-  const lebarNama = ukuranHuruf * LEBAR_NAMA;
+  const skala = Math.min((W * 0.86) / blok.w, (H * 0.42) / blok.h, 1.7);
   const nama = {
-    x: Math.round((W - lebarNama) / 2),
-    y: Math.round(H * 0.44 - tinggiBaris / 2),
-    w: lebarNama,
-    h: tinggiBaris,
+    x: Math.round((W - blok.w * skala) / 2),
+    y: Math.round(H * 0.47 - (blok.h * skala) / 2),
+    w: blok.w * skala,
+    h: blok.h * skala,
   };
+  const huruf = blok.huruf.map((g) => ({
+    ...g, x: g.x * skala, y: g.y * skala, w: g.w * skala, h: g.h * skala, ukuran: g.ukuran * skala,
+  }));
+  const pusat = { x: W / 2, y: nama.y + nama.h / 2 };
+  const rx = Math.min(W * 0.46, nama.w * 0.6);
+  const ry = Math.min(nama.h / 2 + 64, H * 0.32);
 
-  // Rak 7 x 2 selebar nama.
-  const sela = 6;
-  const tinggiBalok = Math.round(ukuranHuruf * 0.26);
-  const lebarBalok = (lebarNama - sela * 6) / 7;
-  const jarakRak = tinggiBalok + 14;
-  const rak = { x: nama.x, y: nama.y + nama.h + 16, w: lebarNama, h: jarakRak * 2 };
+  const besar = huruf.flatMap((g, i) => (g.baris === 0 ? [[i]] : []));
+  const nomorKecil = huruf.flatMap((g, i) => (g.baris === 0 ? [] : [i]));
+  const kecil: number[][] = [];
+  for (let i = 0; i < nomorKecil.length; i += hemat ? 2 : 1) kecil.push(nomorKecil.slice(i, i + (hemat ? 2 : 1)));
+  const total = besar.length + kecil.length;
 
-  const pusat = { x: W / 2, y: (nama.y + rak.y + rak.h) / 2 };
-  const rx = Math.min(W * 0.43, lebarNama * 0.58);
-  const ry = Math.min((rak.y + rak.h - nama.y) / 2 + 56, H * 0.3);
-
-  const jumlahBalok = hemat ? 7 : 14;
-  const total = 6 + jumlahBalok;
-
-  // Urutan masuk: huruf berselang-seling dengan balok. Kuning pembawa "D" masuk paling dulu.
-  const urutan: { jenis: 'huruf' | 'balok'; ke: number }[] = [];
-  let h = 0;
-  let b = 0;
-  for (let i = 0; i < total; i++) {
-    const giliranHuruf = h < 6 && i * 6 >= h * total;
-    if (giliranHuruf) urutan.push({ jenis: 'huruf', ke: h++ });
-    else urutan.push({ jenis: 'balok', ke: b++ });
+  // Huruf besar masuk berselang-seling dengan huruf kecil. Kuning pembawa huruf pertama paling dulu.
+  const urutan: number[][] = [];
+  for (let i = 0, b = 0, k = 0; i < total; i++) {
+    urutan.push((b < besar.length && i * besar.length >= b * total) || k >= kecil.length ? besar[b++] : kecil[k++]);
   }
 
   const cursor: Cursor[] = [];
-  const balok: Balok[] = [];
   let mulai: number = WAKTU.kawanan;
+  let nomorLabel = 0;
 
-  urutan.forEach((u, id) => {
+  urutan.forEach((bawa, id) => {
     const w = id === 0 ? warna[0] : warna[(id + Math.floor(id / 10)) % warna.length];
-    let p1: Titik;
-    if (u.jenis === 'huruf') {
-      const g = HURUF_NAMA[u.ke];
-      p1 = {
-        x: nama.x + (g.x + g.lebar * 0.72) * ukuranHuruf,
-        y: nama.y + tinggiBaris * 0.74,
-      };
-    } else {
-      const kolom = u.ke % 7;
-      const baris = hemat ? [0, 1] : [u.ke < 7 ? 1 : 0]; // baris bawah diisi dulu
-      baris.forEach((n) =>
-        balok.push({
-          x: rak.x + kolom * (lebarBalok + sela),
-          y: rak.y + n * jarakRak,
-          w: lebarBalok,
-          h: tinggiBalok,
-          cursor: id,
-          warna: w,
-        }),
-      );
-      const terakhir = balok[balok.length - 1];
-      p1 = { x: terakhir.x + lebarBalok * 0.6, y: terakhir.y + tinggiBalok * 0.6 };
-    }
+    const g = huruf[bawa[bawa.length - 1]];
+    const p1 = { x: nama.x + g.x + g.w * 0.72, y: nama.y + g.y + g.h * 0.74 };
+    // Tidak semua cursor berlabel, supaya huruf kecil tetap terbaca.
+    // Di HP, label hanya di bawah baris kedua.
+    const berlabel = (g.baris === 0 && W >= 600) || (g.baris === 1 && id % 3 === 1);
 
     // Titik masuk: berganti-ganti dari keempat tepi.
     const s = 0.1 + r() * 0.8;
@@ -184,7 +149,7 @@ export function buatAdegan(W: number, H: number, rasioBaris: number, warna: read
     const c = { x: p0.x + dx * 0.55 - dy * lengkung, y: p0.y + dy * 0.55 + dx * lengkung };
 
     const mulaiIni = id === 0 ? 0 : mulai;
-    if (id > 0) mulai += 22 + Math.round(r() * (hemat ? 36 : 24));
+    if (id > 0) mulai += 22 + Math.round(r() * 16);
     // Huruf terakhir terkunci tepat sebelum cincin mulai.
     const durasi = id === 0 ? 760 : 420 + r() * 130;
     const lepas = Math.min(mulaiIni + durasi, WAKTU.cincin - 20);
@@ -192,8 +157,8 @@ export function buatAdegan(W: number, H: number, rasioBaris: number, warna: read
     const arah = Math.PI * (0.15 + r() * 0.35);
     cursor.push({
       id,
-      jenis: u.jenis,
-      label: LABEL[id % LABEL.length],
+      bawa,
+      label: berlabel ? LABEL[nomorLabel++ % LABEL.length] : '',
       warna: w,
       mulai: mulaiIni,
       lepas,
@@ -225,8 +190,7 @@ export function buatAdegan(W: number, H: number, rasioBaris: number, warna: read
     k.geser = rata + (i / total) * 2 * Math.PI - k.sudutAwal;
   });
 
-  const hurufTerakhir = Math.max(...cursor.filter((k) => k.jenis === 'huruf').map((k) => k.lepas));
-  return { W, H, ukuranHuruf, tinggiBaris, nama, cursor, balok, rak, hurufTerakhir };
+  return { W, H, skala, nama, huruf, cursor };
 }
 
 /** Posisi ujung cursor saat masuk, melepas, lalu mundur sedikit. */
@@ -290,7 +254,7 @@ export function keadaanBawaan(k: Cursor, t: number) {
 /** Garis cursor teks. x = tepi kanan area biru saat menyapu. */
 export function keadaanCaret(a: { W: number; H: number; nama: Kotak }, t: number) {
   const x0 = Math.min(a.nama.x + a.nama.w + 10, a.W - 12);
-  const dasar = (a.nama.h * 0.86) / a.H;
+  const dasar = (a.nama.h * 0.94) / a.H;
   const panjang = dasar + (1 - dasar) * masukKeluar(antara(t, WAKTU.memanjang, WAKTU.keTepi));
   const tengah = a.nama.y + a.nama.h / 2;
   const y = tengah + (a.H / 2 - tengah) * antara(panjang, dasar, 1);

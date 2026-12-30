@@ -1,6 +1,7 @@
 /**
  * SEMUA ISI PORTFOLIO ADA DI FILE INI.
  * Ubah teksnya di sini, seluruh halaman ikut berubah. Jangan hapus tanda kutip dan koma.
+ * Kalau urutan poin pekerjaan diubah, cek juga nomor poin di bagian alur.
  */
 
 export type Pekerjaan = {
@@ -22,12 +23,16 @@ export type Catatan = {
   keterangan?: string;
 };
 
+/** Satu langkah di denah gudang. poin menunjuk ke poin pekerjaan yang sudah ada: [id pekerjaan, nomor poin mulai 0]. */
+export type Langkah = { id: 'terima' | 'simpan' | 'cocokkan' | 'kirim'; nama: string; poin: [string, number][] };
+
 export type Konten = {
   situs: { judul: string; deskripsi: string; alamat: string };
   nama: { depan: string; belakang: string };
   ringkasan: string;
   tentang: string;
   kemampuan: { kelompok: string; isi: string[] }[];
+  alur: Langkah[];
   pekerjaan: Pekerjaan[];
   pelatihan: Catatan[];
   pendidikan: Catatan[];
@@ -58,6 +63,12 @@ export const konten: Konten = {
       kelompok: 'Operasional',
       isi: ['Supply chain', 'Forklift diesel', 'Reach truck', 'Koordinasi tim'],
     },
+  ],
+  alur: [
+    { id: 'terima', nama: 'Penerimaan', poin: [['zyrexindo', 1], ['sinar-metrindo', 4]] },
+    { id: 'simpan', nama: 'Penyimpanan', poin: [['sinar-metrindo', 3], ['mitsuba', 4]] },
+    { id: 'cocokkan', nama: 'Pencocokan stok', poin: [['mitsuba', 0], ['zyrexindo', 0]] },
+    { id: 'kirim', nama: 'Pengiriman', poin: [['zyrexindo', 2], ['sinar-metrindo', 4]] },
   ],
   // Terbaru di atas.
   pekerjaan: [
