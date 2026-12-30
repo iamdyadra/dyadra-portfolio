@@ -74,10 +74,15 @@ export function CekStok() {
       <h2 id="judul-stok" className="judul">Cek stok</h2>
       <div className="stok-atas">
         <p>Coba cara Dyadra mencocokkan stok. Ubah stok fisik, selisih dan akurasinya langsung dihitung. Datanya hanya tersimpan di browser ini.</p>
-        <p className="akurasi" aria-live="polite">
+        <div className="akurasi">
+          {barang.length ? (
+            <div className="akurasi-rak" aria-hidden="true">{barang.map((b) => <i key={b.id} className={selisih(b) ? 'beda' : undefined} />)}</div>
+          ) : null}
+        <p aria-live="polite">
           <strong>{teksPersen(akurasi(barang))}</strong>
           <span>{barang.length ? `Akurasi stok, ${cocok} dari ${barang.length} barang cocok` : 'Akurasi stok, belum ada barang'}</span>
         </p>
+        </div>
       </div>
       {adaContoh(barang) ? <p className="redup">Data contoh, bukan data perusahaan</p> : null}
 

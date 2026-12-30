@@ -7,7 +7,9 @@ export function buatCursor(label: string, warna: string) {
   el.style.setProperty('--w', warna);
   el.innerHTML =
     '<i class="ekor"></i><svg width="18" height="18" viewBox="0 0 18 18"><path d="M1 1 L16.5 7 L9.6 9.6 L7 16.5 Z" fill="currentColor" stroke="#0A1B3D" stroke-opacity=".25" stroke-width=".75" stroke-linejoin="round"/></svg><b></b>';
-  el.querySelector('b')!.textContent = label;
+  const pil = el.querySelector('b')!;
+  if (label) pil.textContent = label;
+  else pil.remove();
   const ekor = el.firstElementChild as HTMLElement;
   return {
     el,

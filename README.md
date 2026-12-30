@@ -17,6 +17,10 @@ Butuh Node.js 22.18 atau lebih baru.
     npm test         # tes hitungan stok dan linimasa intro
     npm run build    # hasil untuk diunggah ada di folder dist, sekalian membuat pratinjau.html
 
+## Memperbarui CV
+File CV ada di `public/CV-Dyadra-Tsaafiek-Pindho-Resi.pdf` dan dibuat dari halaman ini juga. Setelah mengubah isi:
+buka websitenya di Chrome, tekan Ctrl+P, pilih Simpan sebagai PDF, lalu timpa file itu dan build ulang.
+
 ## Menaruh online
 Unggah isi folder `dist` ke hosting statis mana pun. Setelah punya alamat, isi `situs.alamat` di `src/content.ts`
 lalu build ulang, supaya tautannya tampil dengan gambar saat dibagikan di WhatsApp atau LinkedIn.
@@ -25,4 +29,6 @@ lalu build ulang, supaya tautannya tampil dengan gambar saat dibagikan di WhatsA
 - `src/intro/linimasa.ts`: waktu dan jalur intro
 - `src/intro/intro.ts`: menggambar intro
 - `src/intro/ikuti.ts`: cursor yang mengikuti mouse atau jari di area nama
+- `src/intro/seret.ts`: huruf nama yang bisa digeser
+- `src/Alur.tsx`: denah gudang interaktif
 - `src/stok/hitung.ts`: rumus cek stok

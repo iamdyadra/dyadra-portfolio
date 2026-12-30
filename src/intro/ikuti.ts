@@ -1,4 +1,5 @@
 import { buatCursor } from './cursor';
+import type { Seret } from './seret';
 
 /** Enam cursor, masing-masing dengan jeda (ms) dan jarak berbeda dari penunjuk. */
 const PENGIKUT = [
@@ -14,7 +15,7 @@ const PENGIKUT = [
  * Mouse: kawanan mengikuti selama penunjuk ada di area nama.
  * Sentuh: tahan 220 ms lalu geser. Sebelum itu gerakan jari tetap milik scroll.
  */
-export function pasangPengikut(area: HTMLElement) {
+export function pasangPengikut(area: HTMLElement, seret: Seret) {
   const lepas = new AbortController();
   const { signal } = lepas;
   const diam = matchMedia('(prefers-reduced-motion: reduce)');
@@ -93,6 +94,7 @@ export function pasangPengikut(area: HTMLElement) {
     y = awal.y = e.touches[0].clientY;
     tTahan = setTimeout(() => {
       ditahan = true;
+      seret.ambil(awal.x, awal.y);
       mulai();
     }, 220);
   }, { signal, passive: true });
@@ -102,11 +104,13 @@ export function pasangPengikut(area: HTMLElement) {
       if (e.cancelable) e.preventDefault();
       x = s.clientX;
       y = s.clientY;
+      seret.geser(x, y);
     } else if (Math.hypot(s.clientX - awal.x, s.clientY - awal.y) > 8) clearTimeout(tTahan);
   }, { signal, passive: false });
   const angkat = () => {
     clearTimeout(tTahan);
     ditahan = false;
+    seret.lepas();
     berhenti();
   };
   area.addEventListener('touchend', angkat, { signal });
