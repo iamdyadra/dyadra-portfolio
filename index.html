@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--kepala-->
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <script>
+      // Pilih versi intro sebelum halaman digambar, supaya tidak ada kedipan putih.
+      (function (d, w) {
+        var m = 'penuh';
+        try { if (localStorage.getItem('dyadra:intro-sudah-dilihat')) m = 'singkat'; } catch (e) {}
+        if (w.matchMedia('(prefers-reduced-motion: reduce)').matches) m = 'pudar';
+        if (w.location.hash.length > 1) return;
+        try { w.history.scrollRestoration = 'manual'; } catch (e) {}
+        d.dataset.intro = m;
+        // Pengaman: kalau skrip utama gagal dimuat, isi halaman tetap muncul.
+        w.setTimeout(function () { if (!d.dataset.introJalan) delete d.dataset.intro; }, 4000);
+      })(document.documentElement, window);
+    </script>
+    <link rel="stylesheet" href="/src/gaya.css" />
+    <noscript><style>.poin-lain{grid-template-rows:1fr!important}.poin-lain>ul{visibility:visible!important}.tombol-poin,.butuh-js{display:none!important}</style></noscript>
+  </head>
+  <body>
+    <div id="intro" aria-hidden="true"></div>
+    <div id="root"><!--isi--></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

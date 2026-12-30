@@ -1,0 +1,151 @@
+/**
+ * SEMUA ISI PORTFOLIO ADA DI FILE INI.
+ * Ubah teksnya di sini, seluruh halaman ikut berubah. Jangan hapus tanda kutip dan koma.
+ */
+
+export type Pekerjaan = {
+  id: string;
+  jabatan: string;
+  perusahaan: string;
+  /** Nama pendek untuk ringkasan di bagian Profil. */
+  perusahaanSingkat: string;
+  kota: string;
+  mulai: string;
+  selesai: string;
+  poin: string[];
+};
+
+export type Catatan = {
+  judul: string;
+  rincian: string;
+  periode: string;
+  keterangan?: string;
+};
+
+export type Konten = {
+  situs: { judul: string; deskripsi: string; alamat: string };
+  nama: { depan: string; belakang: string };
+  ringkasan: string;
+  tentang: string;
+  kemampuan: { kelompok: string; isi: string[] }[];
+  pekerjaan: Pekerjaan[];
+  pelatihan: Catatan[];
+  pendidikan: Catatan[];
+  organisasi: Catatan[];
+  kontak: {
+    lokasi: string;
+    whatsapp: { nomor: string; tampil: string; pesan: string };
+    email: string;
+    linkedin: { url: string; tampil: string };
+  };
+};
+
+export const konten: Konten = {
+  situs: {
+    judul: 'Dyadra Tsaafiek Pindho Resi, inventory control dan gudang',
+    deskripsi:
+      'Portfolio Dyadra Tsaafiek Pindho Resi: inventory control dan operasional gudang di Tangerang. Pengalaman kerja, alat cek stok, dan kontak.',
+    // Isi dengan alamat situs setelah online, misalnya 'https://contoh.com'. Dipakai untuk gambar pratinjau tautan.
+    alamat: '',
+  },
+  nama: { depan: 'Dyadra', belakang: 'Tsaafiek Pindho Resi' },
+  ringkasan: 'Inventory control dan operasional gudang, Tangerang.',
+  tentang:
+    'Berpengalaman lebih dari 3 tahun di inventory control dan gudang. Terbiasa memakai SAP, warehouse management system, dan Microsoft Office. Tertarik pada peran inventory control, logistik, produksi, supply chain, dan PPIC.',
+  kemampuan: [
+    { kelompok: 'Sistem', isi: ['SAP', 'L-Macs', 'WMS/ERP', 'Microsoft Office'] },
+    {
+      kelompok: 'Operasional',
+      isi: ['Supply chain', 'Forklift diesel', 'Reach truck', 'Koordinasi tim'],
+    },
+  ],
+  // Terbaru di atas.
+  pekerjaan: [
+    {
+      id: 'zyrexindo',
+      jabatan: 'Admin Inventory CS (Luar Kota)',
+      perusahaan: 'PT Zyrexindo Mandiri Buana',
+      perusahaanSingkat: 'Zyrexindo',
+      kota: 'Jakarta',
+      mulai: 'Oktober 2025',
+      selesai: 'sekarang',
+      poin: [
+        'Menjaga akurasi stok antara sistem dan kondisi fisik.',
+        'Mencatat barang masuk dan keluar serta memantau ketersediaan stok.',
+        'Mengoordinasikan pengiriman luar kota beserta dokumen pengiriman dan penerimaannya.',
+        'Mendukung tim Customer Service soal status stok, distribusi, dan permintaan pelanggan.',
+        'Membuat laporan stok dan aktivitas inventaris berkala untuk manajemen.',
+        'Berkoordinasi dengan tim gudang, logistik, dan operasional.',
+      ],
+    },
+    {
+      id: 'mitsuba',
+      jabatan: 'Senior Inventory Control',
+      perusahaan: 'PT Mitsuba Indonesia',
+      perusahaanSingkat: 'Mitsuba',
+      kota: 'Tangerang',
+      mulai: 'Desember 2022',
+      selesai: 'Desember 2024',
+      poin: [
+        'Mencocokkan stok fisik gudang dengan stock card dan ERP.',
+        'Menganalisis barang fast moving dan slow moving.',
+        'Mencatat inventaris di WMS dan menyusun laporan pergerakan barang.',
+        'Memperbarui data inventaris di ERP/SAP.',
+        'Bekerja sama dengan tim logistik untuk penerimaan, penyimpanan, dan pengeluaran barang.',
+      ],
+    },
+    {
+      id: 'sinar-metrindo',
+      jabatan: 'Leader Warehouse',
+      perusahaan: 'PT Sinar Metrindo Perkasa',
+      perusahaanSingkat: 'Sinar Metrindo',
+      kota: 'Tangerang',
+      mulai: 'September 2021',
+      selesai: 'November 2022',
+      poin: [
+        'Membagi tugas harian dan memberi arahan kepada staf gudang.',
+        'Membuat laporan aktivitas gudang harian, mingguan, dan bulanan.',
+        'Menjaga aktivitas gudang tetap lancar, aman, dan efisien.',
+        'Memastikan penempatan barang sesuai layout dan aturan penyimpanan.',
+        'Memastikan pengiriman dan penerimaan sesuai jadwal.',
+      ],
+    },
+  ],
+  pelatihan: [
+    {
+      judul: 'Pelatihan forklift',
+      rincian: 'PT Mitsuba Indonesia',
+      periode: 'Juni 2023',
+      keterangan: 'Prosedur pengoperasian sesuai standar K3.',
+    },
+  ],
+  pendidikan: [
+    {
+      judul: 'SMKN 1 Kab. Tangerang',
+      rincian: 'Teknik Komputer dan Jaringan',
+      periode: '2017 sampai 2020',
+      keterangan: 'Ketua jurusan.',
+    },
+  ],
+  organisasi: [
+    { judul: "Nafi'i Society", rincian: 'Anggota', periode: 'Juli 2018 sampai sekarang' },
+    {
+      judul: 'Resimen SMKN 1 Kab. Tangerang',
+      rincian: 'Anggota',
+      periode: 'September 2017 sampai Maret 2019',
+    },
+  ],
+  kontak: {
+    lokasi: 'Tangerang, Banten',
+    whatsapp: {
+      nomor: '6289507462348',
+      tampil: '+62 895 0746 2348',
+      pesan: 'Halo Dyadra, saya melihat portfolio Anda.',
+    },
+    email: 'dyadra.phindoresi@gmail.com',
+    linkedin: {
+      url: 'https://www.linkedin.com/in/dyadratsaafiek/',
+      tampil: 'linkedin.com/in/dyadratsaafiek',
+    },
+  },
+};

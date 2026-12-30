@@ -1,0 +1,193 @@
+import { useEffect, useRef, useState } from 'react';
+import { konten, type Catatan, type Pekerjaan } from './content';
+import foto from './foto.jpg';
+import { pasangPengikut } from './intro/ikuti';
+import { putarLagi } from './intro/intro';
+import { Kontak, tautanWhatsApp } from './Kontak';
+import { CekStok } from './stok/CekStok';
+
+const BAGIAN = [
+  ['profil', 'Profil'],
+  ['pengalaman', 'Pengalaman'],
+  ['cek-stok', 'Cek stok'],
+  ['kontak', 'Kontak'],
+] as const;
+
+export function App() {
+  return (
+    <>
+      <a className="lompat" href="#isi">Langsung ke isi</a>
+      <Navigasi />
+      <main id="isi">
+        <Profil />
+        <Pengalaman />
+        <CekStok />
+        <Kontak />
+      </main>
+      <footer className="lebar kaki">
+        <p>{konten.nama.depan} {konten.nama.belakang}, {konten.kontak.lokasi}</p>
+        <button type="button" className="tautan butuh-js" onClick={putarLagi}>Putar intro lagi</button>
+      </footer>
+    </>
+  );
+}
+
+function Navigasi() {
+  const [aktif, setAktif] = useState<string>('profil');
+  useEffect(() => {
+    let antre = 0;
+    const cek = () => {
+      antre = 0;
+      const garis = innerHeight * 0.4;
+      let kini: string = BAGIAN[0][0];
+      for (const [id] of BAGIAN) if (document.getElementById(id)!.getBoundingClientRect().top <= garis) kini = id;
+      // Bagian terakhir bisa lebih pendek dari layar.
+      if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 4) kini = 'kontak';
+      setAktif(kini);
+    };
+    const saatGulir = () => { antre ||= requestAnimationFrame(cek); };
+    cek();
+    addEventListener('scroll', saatGulir, { passive: true });
+    addEventListener('resize', saatGulir);
+    return () => {
+      cancelAnimationFrame(antre);
+      removeEventListener('scroll', saatGulir);
+      removeEventListener('resize', saatGulir);
+    };
+  }, []);
+  return (
+    <nav className="navigasi" aria-label="Bagian halaman">
+      <ul className="lebar">
+        {BAGIAN.map(([id, nama]) => (
+          <li key={id}>
+            <a href={`#${id}`} aria-current={aktif === id ? 'true' : undefined}>{nama}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+function Profil() {
+  const area = useRef<HTMLDivElement>(null);
+  useEffect(() => pasangPengikut(area.current!), []);
+  const [kini, lalu] = konten.pekerjaan;
+  return (
+    <section id="profil" className="lebar profil" aria-labelledby="nama">
+      <div ref={area} className="area-nama">
+        <h1 id="nama">
+          <span id="nama-depan">{konten.nama.depan}</span> <span className="nama-belakang">{konten.nama.belakang}</span>
+        </h1>
+      </div>
+      <div className="pembuka">
+        <img src={foto} width={152} height={202} alt={`Foto ${konten.nama.depan}`} />
+        <div>
+          <p className="ringkasan">{konten.ringkasan}</p>
+          <dl className="tempat">
+            <div><dt>Sekarang</dt><dd>{kini.jabatan}, {kini.perusahaan}</dd></div>
+            <div><dt>Sebelumnya</dt><dd>{lalu.jabatan}, {lalu.perusahaan}</dd></div>
+          </dl>
+        </div>
+        <div className="aksi">
+          <a className="tombol utama" href={tautanWhatsApp} target="_blank" rel="noopener">Hubungi lewat WhatsApp</a>
+          <a className="tombol" href="#pengalaman">Lihat pengalaman</a>
+        </div>
+      </div>
+      <div className="tentang">
+        <div>
+          <h2>Tentang</h2>
+          <p>{konten.tentang}</p>
+        </div>
+        <div>
+          <h2>Kemampuan</h2>
+          <dl className="kemampuan">
+            {konten.kemampuan.map((k) => (
+              <div key={k.kelompok}><dt>{k.kelompok}</dt><dd><ul>{k.isi.map((s) => <li key={s}>{s}</li>)}</ul></dd></div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Pengalaman() {
+  const jalur = useRef<HTMLDivElement>(null);
+  const garis = useRef<HTMLSpanElement>(null);
+  // Garis biru turun mengikuti scroll, gema dari garis cursor di intro.
+  useEffect(() => {
+    let antre = 0;
+    const gerak = () => {
+      antre = 0;
+      const r = jalur.current!.getBoundingClientRect();
+      const maju = Math.min(1, Math.max(0, (innerHeight * 0.55 - r.top) / r.height));
+      garis.current!.style.transform = `scaleY(${maju})`;
+    };
+    const saatGulir = () => { antre ||= requestAnimationFrame(gerak); };
+    gerak();
+    const ro = new ResizeObserver(saatGulir);
+    ro.observe(jalur.current!);
+    addEventListener('scroll', saatGulir, { passive: true });
+    return () => {
+      cancelAnimationFrame(antre);
+      ro.disconnect();
+      removeEventListener('scroll', saatGulir);
+    };
+  }, []);
+  return (
+    <section id="pengalaman" className="lebar" aria-labelledby="judul-pengalaman">
+      <h2 id="judul-pengalaman" className="judul">Pengalaman</h2>
+      <div ref={jalur} className="linimasa">
+        <span ref={garis} className="garis-gulir" aria-hidden="true" />
+        <ol>{konten.pekerjaan.map((p) => <SatuPekerjaan key={p.id} p={p} />)}</ol>
+      </div>
+      <div className="catatan">
+        <Kelompok judul="Pelatihan" isi={konten.pelatihan} />
+        <Kelompok judul="Pendidikan" isi={konten.pendidikan} />
+        <Kelompok judul="Organisasi" isi={konten.organisasi} />
+      </div>
+    </section>
+  );
+}
+
+function SatuPekerjaan({ p }: { p: Pekerjaan }) {
+  const [buka, setBuka] = useState(false);
+  const id = `poin-${p.id}`;
+  return (
+    <li className="pekerjaan">
+      <div>
+        <h3>{p.jabatan}</h3>
+        <p>{p.perusahaan}, {p.kota}</p>
+        <p className="periode">{p.mulai} sampai {p.selesai}</p>
+      </div>
+      <div>
+        <ul className="poin">{p.poin.slice(0, 2).map((t) => <li key={t}>{t}</li>)}</ul>
+        <div id={id} className={buka ? 'poin-lain buka' : 'poin-lain'}>
+          <ul className="poin">{p.poin.slice(2).map((t) => <li key={t}>{t}</li>)}</ul>
+        </div>
+        <button type="button" className="tautan tombol-poin" aria-expanded={buka} aria-controls={id} onClick={() => setBuka(!buka)}>
+          {buka ? 'Tampilkan lebih sedikit' : `Lihat ${p.poin.length - 2} poin lagi`}
+          <span className="layar-pembaca"> untuk {p.jabatan}</span>
+        </button>
+      </div>
+    </li>
+  );
+}
+
+function Kelompok({ judul, isi }: { judul: string; isi: Catatan[] }) {
+  return (
+    <div>
+      <h3>{judul}</h3>
+      <ul>
+        {isi.map((c) => (
+          <li key={c.judul}>
+            <strong>{c.judul}</strong>
+            <span>{c.rincian}</span>
+            <span>{c.periode}</span>
+            {c.keterangan ? <span>{c.keterangan}</span> : null}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
