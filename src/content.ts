@@ -51,7 +51,7 @@ export const konten: Konten = {
     deskripsi:
       'Portfolio Dyadra Tsaafiek Pindho Resi: inventory control dan operasional gudang di Tangerang. Pengalaman kerja, alat cek stok, dan kontak.',
     // Isi dengan alamat situs setelah online, misalnya 'https://contoh.com'. Dipakai untuk gambar pratinjau tautan.
-    alamat: '',
+    alamat: 'https://dyadra.vercel.app',
   },
   nama: { depan: 'Dyadra', belakang: 'Tsaafiek Pindho Resi' },
   ringkasan: 'Inventory control dan operasional gudang, Tangerang.',

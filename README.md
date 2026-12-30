@@ -21,9 +21,9 @@ Butuh Node.js 22.18 atau lebih baru.
 File CV ada di `public/CV-Dyadra-Tsaafiek-Pindho-Resi.pdf` dan dibuat dari halaman ini juga. Setelah mengubah isi:
 buka websitenya di Chrome, tekan Ctrl+P, pilih Simpan sebagai PDF, lalu timpa file itu dan build ulang.
 
-## Menaruh online
-Unggah isi folder `dist` ke hosting statis mana pun. Setelah punya alamat, isi `situs.alamat` di `src/content.ts`
-lalu build ulang, supaya tautannya tampil dengan gambar saat dibagikan di WhatsApp atau LinkedIn.
+## Alamat online
+https://dyadra.vercel.app, di Vercel (proyek `dyadra`). Kalau alamatnya berubah, ganti `situs.alamat` di `src/content.ts`
+lalu unggah ulang, supaya tautannya tampil dengan gambar saat dibagikan di WhatsApp atau LinkedIn.
 
 ## Letak kode
 - `src/intro/linimasa.ts`: waktu dan jalur intro
