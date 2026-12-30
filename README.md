@@ -22,7 +22,7 @@ File CV ada di `public/CV-Dyadra-Tsaafiek-Pindho-Resi.pdf` dan dibuat dari halam
 buka websitenya di Chrome, tekan Ctrl+P, pilih Simpan sebagai PDF, lalu timpa file itu dan build ulang.
 
 ## Alamat online
-https://dyadra.vercel.app, di Vercel (proyek `dyadra`). Kalau alamatnya berubah, ganti `situs.alamat` di `src/content.ts`
+https://dyadra.vercel.app, di Vercel (proyek `dyadra`). Setiap push ke cabang `main` memperbarui website secara otomatis. Kalau alamatnya berubah, ganti `situs.alamat` di `src/content.ts`
 lalu unggah ulang, supaya tautannya tampil dengan gambar saat dibagikan di WhatsApp atau LinkedIn.
 
 ## Letak kode
