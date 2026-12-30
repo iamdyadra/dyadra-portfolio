@@ -28,7 +28,8 @@ lalu build ulang, supaya tautannya tampil dengan gambar saat dibagikan di WhatsA
 ## Letak kode
 - `src/intro/linimasa.ts`: waktu dan jalur intro
 - `src/intro/intro.ts`: menggambar intro
-- `src/intro/ikuti.ts`: cursor yang mengikuti mouse atau jari di area nama
+- `src/intro/ikuti.ts`: cursor yang mengikuti mouse di seluruh halaman, dan jari di area nama
+- `src/paralaks.ts`: gerak parallax kotak dan denah
 - `src/intro/seret.ts`: huruf nama yang bisa digeser
 - `src/Alur.tsx`: denah gudang interaktif
 - `src/stok/hitung.ts`: rumus cek stok
