@@ -179,6 +179,10 @@ dialog .aksi { margin-top: 1.5rem; }
 html[data-intro] #intro { display: block; }
 #intro:not(:empty) { background: none; }
 #intro > *, .isi, .isi > * { position: absolute; }
+.lantai, .gapura { inset: 0; opacity: 0; }
+.gapura { will-change: transform, opacity; }
+.lantai svg, .gapura svg { display: block; }
+#intro .isi > .isi { z-index: 200; }
 .tirai, .jendela, .isi { inset: 0; }
 .tirai { background: #fff; }
 .jendela { overflow: hidden; background: var(--biru); }
@@ -193,7 +197,7 @@ html[data-intro] #intro { display: block; }
 .cursor svg { position: absolute; left: -1px; top: -1px; }
 .cursor b { position: absolute; left: 13px; top: 14px; padding: 3px 8px 1px; border-radius: 99px; background: var(--w); color: var(--tinta); font: 600 11px/14px Overpass, sans-serif; white-space: nowrap; }
 .ekor { position: absolute; left: 0; top: -4px; width: 100px; height: 8px; transform-origin: 0 50%; clip-path: polygon(0 0, 100% 45%, 100% 55%, 0 100%); background: linear-gradient(90deg, var(--w), transparent); }
-.pengikut { position: fixed; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 0.4s linear; }
+.pengikut { position: fixed; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 0.4s linear; }
 .pengikut.tampak { opacity: 1; transition-duration: 0.12s; }
 @media (pointer: coarse) { .area-nama { user-select: none; -webkit-user-select: none; } }
 
@@ -225,6 +229,32 @@ h1 { width: max-content; max-width: 100%; user-select: none; -webkit-user-select
 
 body:has(.dipegang) .pengikut { opacity: 0; }
 @media (max-width: 37.4rem) { #intro .seleksi { background-size: 3px 3px; } .denah .penunjuk b { font-size: 25px; line-height: 28px; padding: 7px 16px 4px; } }
+
+/* Kotak melayang: parallax di latar, selalu di belakang teks */
+main { overflow-x: clip; }
+#profil, #kontak { position: relative; }
+.profil > :not(.kotak3d), .pembuka > *, .tentang, #kontak > :not(.kotak3d) { position: relative; z-index: 1; }
+.kotak3d { position: absolute; z-index: 0; width: var(--u); height: auto; pointer-events: none; will-change: transform; }
+.p1 { --u: 1.5rem; right: 5.75rem; top: 1.75rem; }
+.p2 { --u: 2.25rem; right: 2rem; top: 1rem; }
+.p3, .p4 { display: none; }
+.sela { position: relative; height: 0; z-index: 2; }
+.s1 { --u: 4rem; right: 1.5rem; top: -2.5rem; }
+.s2 { --u: 2.25rem; right: 6.5rem; top: -1.5rem; }
+.k1 { --u: 1.75rem; right: 5.5rem; top: 1rem; }
+.k2 { --u: 2.5rem; right: 1.5rem; top: 0.25rem; }
+@media (max-width: 22rem) { .k1 { display: none; } }
+@media (min-width: 60rem) {
+  .p3, .p4 { display: block; }
+  .p1 { --u: 3rem; right: 13rem; top: 28.5rem; }
+  .p2 { --u: 5rem; right: 8.25rem; top: 26.75rem; }
+  .p3 { --u: 7rem; right: 1.25rem; top: 27.5rem; }
+  .p4 { --u: 4.25rem; right: 19rem; top: 2.5rem; }
+  .s1 { --u: 8rem; right: max(1.5rem, calc(50vw - 40rem)); top: -4.5rem; }
+  .s2 { --u: 4rem; right: max(10.5rem, calc(50vw - 30rem)); top: -0.5rem; }
+  .k1 { --u: 3rem; right: 11rem; top: 2.5rem; }
+  .k2 { --u: 4.5rem; right: 3rem; top: 0; }
+}
 
 /* Denah gudang */
 main > .alur { background: var(--biru); color: #fff; overflow: clip; }
@@ -282,7 +312,7 @@ foreignObject.kiri { text-align: right; }
 @page { size: A4; margin: 12mm 15mm; }
 @media print {
   html { font-size: 9pt; }
-  .navigasi, .aksi, .petunjuk, .alur, #cek-stok, .kecil, .kaki, .garis-gulir, .tombol-poin, #intro, .pengikut, #judul-kontak { display: none !important; }
+  .navigasi, .aksi, .petunjuk, .alur, #cek-stok, .kecil, .kaki, .garis-gulir, .tombol-poin, #intro, .pengikut, .kotak3d, #judul-kontak { display: none !important; }
   main { display: flex; flex-direction: column; }
   main > section { padding: 0 !important; margin: 0 0 1.75rem; max-width: none; }
   .profil { order: 0; display: grid; grid-template-columns: 1fr auto; column-gap: 2rem; }

@@ -1,5 +1,5 @@
 /** Satu cursor: panah, label pil, dan ekor cahaya. Hanya transform dan opacity yang berubah. */
-export type Keadaan = { x: number; y: number; tampak: number; arah: number; ekor: number; terang: number };
+export type Keadaan = { x: number; y: number; tampak: number; arah: number; ekor: number; terang: number; skala?: number };
 
 export function buatCursor(label: string, warna: string) {
   const el = document.createElement('div');
@@ -13,10 +13,11 @@ export function buatCursor(label: string, warna: string) {
   const ekor = el.firstElementChild as HTMLElement;
   return {
     el,
+    pil,
     gambar(k: Keadaan) {
       el.style.opacity = String(k.tampak);
       if (!k.tampak) return;
-      el.style.transform = `translate3d(${k.x}px,${k.y}px,0)`;
+      el.style.transform = `translate3d(${k.x}px,${k.y}px,0)${k.skala === undefined ? '' : ` scale(${k.skala})`}`;
       ekor.style.opacity = String(k.terang);
       ekor.style.transform = `rotate(${k.arah + Math.PI}rad) scaleX(${Math.max(0.01, k.ekor / 100)})`;
     },

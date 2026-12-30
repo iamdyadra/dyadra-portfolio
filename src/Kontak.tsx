@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { HIJAU, Kotak, LANGIT } from './Balok';
 import { konten } from './content';
 import { salin } from './salin';
 
@@ -21,7 +22,9 @@ export function Kontak() {
     jeda.current = setTimeout(() => setStatus(null), 2500);
   };
   return (
-    <section id="kontak" className="lebar" aria-labelledby="judul-kontak">
+    <section id="kontak" data-cursor="Halo" className="lebar" aria-labelledby="judul-kontak">
+      <Kotak w={LANGIT} dalam={0.5} kelas="k1" />
+      <Kotak w={HIJAU} dalam={1} kelas="k2" />
       <h2 id="judul-kontak" className="judul">Hubungi {konten.nama.depan}</h2>
       <ul className="kontak">
         {BARIS.map((b) => (

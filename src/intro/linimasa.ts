@@ -1,22 +1,22 @@
 /**
- * Matematika intro. Semua gerak dihitung dari satu angka: t (milidetik, 0 sampai 2800).
+ * Matematika intro. Semua gerak dihitung dari satu angka: t (milidetik, 0 sampai 3500).
  * Tidak ada impor di file ini supaya bisa dites langsung dengan Node.
  */
 
 export const WAKTU = {
-  pembawaPertama: 0,
-  kawanan: 300,
-  cincin: 1500,
-  lesat: 1770,
-  bersih: 1900,
-  caret: 1900,
-  memanjang: 2200,
-  keTepi: 2320,
-  sapu: 2430,
-  sapuSelesai: 2700,
-  selesai: 2800,
+  pembawaPertama: 550,
+  kawanan: 1000,
+  cincin: 2200,
+  lesat: 2470,
+  bersih: 2600,
+  caret: 2600,
+  memanjang: 2900,
+  keTepi: 3020,
+  sapu: 3130,
+  sapuSelesai: 3400,
+  selesai: 3500,
   /** Versi singkat memakai linimasa yang sama, mulai dari sini (700 ms terakhir). */
-  mulaiSingkat: 2100,
+  mulaiSingkat: 2800,
 } as const;
 
 export const LABEL = [
@@ -148,7 +148,7 @@ export function buatAdegan(W: number, H: number, blok: BlokNama, warna: readonly
     const lengkung = (id % 2 ? 1 : -1) * (0.22 + r() * 0.3);
     const c = { x: p0.x + dx * 0.55 - dy * lengkung, y: p0.y + dy * 0.55 + dx * lengkung };
 
-    const mulaiIni = id === 0 ? 0 : mulai;
+    const mulaiIni = id === 0 ? WAKTU.pembawaPertama : mulai;
     if (id > 0) mulai += 22 + Math.round(r() * 16);
     // Huruf terakhir terkunci tepat sebelum cincin mulai.
     const durasi = id === 0 ? 760 : 420 + r() * 130;
@@ -261,8 +261,9 @@ export function keadaanCaret(a: { W: number; H: number; nama: Kotak }, t: number
   const keTepi = masukKeluar(antara(t, WAKTU.keTepi, WAKTU.sapu));
   const sapu = masukKeluar(antara(t, WAKTU.sapu, WAKTU.sapuSelesai));
   const x = t < WAKTU.sapu ? x0 + (a.W - x0) * keTepi : a.W - (a.W + 12) * sapu;
-  // Satu kali berkedip di antara 1900 dan 2200 ms.
-  const nyala = t < WAKTU.caret ? 0 : t < 2010 ? antara(t, 1900, 1930) : t < 2110 ? 0 : 1;
+  // Satu kali berkedip sebelum memanjang.
+  const d = t - WAKTU.caret;
+  const nyala = d < 0 ? 0 : d < 110 ? antara(d, 0, 30) : d < 210 ? 0 : 1;
   return { x, y, panjang, tampak: t >= WAKTU.selesai ? 0 : nyala };
 }
 
@@ -287,3 +288,21 @@ export function keadaanNama(a: { nama: Kotak }, tujuan: { x: number; y: number; 
 export function tirai(t: number) {
   return 1 - antara(t, WAKTU.sapuSelesai, WAKTU.selesai - 10);
 }
+
+/**
+ * Lorong gudang di belakang nama: gapura rak melewati kamera, makin dekat makin cepat.
+ * Laju awal kencang, melambat saat huruf mendarat, lalu menghentak sekali lagi saat kawanan melesat.
+ */
+export function keadaanGapura(ke: number, jumlah: number, t: number) {
+  const maju =
+    5.6 * (1 - Math.pow(1 - antara(t, 0, WAKTU.cincin + 150), 2.6)) + 1.5 * halus(antara(t, WAKTU.lesat - 80, WAKTU.keTepi));
+  const jarak = ((((ke - maju) % jumlah) + jumlah) % jumlah) + 0.22;
+  const jauh = jepit((jumlah - jarak) / 1.5, 0, 1);
+  const dekat = jepit((jarak - 0.24) / 0.3, 0, 1);
+  // Meredup saat nama tersusun supaya hurufnya tetap paling jelas.
+  const redup = 1 - 0.62 * halus(antara(t, WAKTU.kawanan, WAKTU.cincin));
+  return { skala: 0.92 / jarak, tampak: jauh * dekat * redup, jarak };
+}
+
+/** Bobot parallax mouse pada nama. Tepat 0 sebelum garis cursor muncul, supaya pendaratannya persis. */
+export const bobotNama = (t: number) => 1 - halus(antara(t, WAKTU.cincin, WAKTU.bersih - 40));

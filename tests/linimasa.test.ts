@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  buatAdegan, keadaanBawaan, keadaanCaret, keadaanCursor, keadaanNama, posisiCursor, tepiBiru, tirai, WAKTU, type BlokNama,
+  bobotNama, buatAdegan, keadaanBawaan, keadaanCaret, keadaanCursor, keadaanGapura, keadaanNama, posisiCursor, tepiBiru, tirai, WAKTU, type BlokNama,
 } from '../src/intro/linimasa.ts';
 
 const warna = ['a', 'b', 'c', 'd', 'e'];
@@ -34,11 +34,11 @@ for (const [W, H] of layar)
       masuk.slice(1).forEach((m, i) => assert.ok(m - masuk[i] >= 20 && m - masuk[i] <= 60));
       for (const k of a.cursor) {
         assert.ok(k.lepas > k.mulai + 250 && k.lepas <= WAKTU.cincin, 'semua lepas sebelum cincin');
-        for (const t of [k.lepas, 1500, 1900, 2300, 2430]) {
+        for (const t of [k.lepas, WAKTU.cincin, WAKTU.bersih, WAKTU.sapu]) {
           const b = keadaanBawaan(k, t);
           assert.ok(b.x === 0 && b.y === 0);
         }
-        assert.equal(keadaanBawaan(k, 1900).skala, 1);
+        assert.equal(keadaanBawaan(k, WAKTU.bersih).skala, 1);
         assert.ok(k.p0.x < 0 || k.p0.x > W || k.p0.y < 0 || k.p0.y > H);
         const akhir = posisiCursor(k, WAKTU.bersih);
         assert.ok(akhir.x < 0 || akhir.x > W || akhir.y < 0 || akhir.y > H, `cursor ${k.id} masih di layar`);
@@ -74,7 +74,19 @@ test('sapuan: tepi hanya bergerak ke kiri, nama mendarat persis', () => {
   assert.equal(tirai(WAKTU.selesai), 0);
 });
 
-test('durasi: penuh 2800 ms, singkat 700 ms', () => {
-  assert.equal(WAKTU.selesai, 2800);
+test('durasi: penuh 3500 ms, singkat 700 ms', () => {
+  assert.equal(WAKTU.selesai, 3500);
   assert.equal(WAKTU.selesai - WAKTU.mulaiSingkat, 700);
+});
+
+test('lorong: gapura hanya mendekat, tidak terlihat saat berputar ke belakang, nama diam sebelum garis cursor', () => {
+  for (const jumlah of [4, 7])
+    for (let ke = 0; ke < jumlah; ke++)
+      for (let t = 5; t <= WAKTU.selesai; t += 5) {
+        const a = keadaanGapura(ke, jumlah, t - 5);
+        const b = keadaanGapura(ke, jumlah, t);
+        if (b.jarak > a.jarak + 1e-9) assert.ok(a.tampak < 0.35 && b.tampak < 0.2, `melompat di ${t}`);
+      }
+  assert.equal(bobotNama(0), 1);
+  assert.equal(bobotNama(WAKTU.caret), 0);
 });

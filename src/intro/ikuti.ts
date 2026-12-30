@@ -12,7 +12,8 @@ const PENGIKUT = [
 ];
 
 /**
- * Mouse: kawanan mengikuti selama penunjuk ada di area nama.
+ * Mouse: mengikuti di seluruh halaman. Di area nama keenamnya menyebar dengan label. Di bagian lain empat di antaranya
+ * berbaris kecil di belakang penunjuk, supaya teks tetap terbaca, dan yang pertama menyebut bagian yang sedang dilihat.
  * Sentuh: tahan 220 ms lalu geser. Sebelum itu gerakan jari tetap milik scroll.
  */
 export function pasangPengikut(area: HTMLElement, seret: Seret) {
@@ -25,12 +26,14 @@ export function pasangPengikut(area: HTMLElement, seret: Seret) {
   const kawanan = PENGIKUT.map((p) => {
     const c = buatCursor(p.label, p.warna);
     lapis.append(c.el);
-    return { ...p, c, x: 0, y: 0 };
+    return { ...p, c, x: 0, y: 0, mekar: 0 };
   });
 
   let x = 0;
   let y = 0;
   let aktif = false;
+  let diNama = false;
+  let label = '';
   let bingkai = 0;
   let lalu = 0;
   let tHenti: ReturnType<typeof setTimeout> | undefined;
@@ -39,15 +42,29 @@ export function pasangPengikut(area: HTMLElement, seret: Seret) {
   const langkah = (kini: number) => {
     const dt = Math.min(34, Math.max(1, kini - lalu));
     lalu = kini;
-    for (const k of kawanan) {
-      const a = 1 - Math.exp(-dt / k.jeda);
-      const vx = ((x + k.dx - k.x) * a) / dt;
-      const vy = ((y + k.dy - k.y) * a) / dt;
+    kawanan.forEach((k, i) => {
+      const depan = kawanan[i - 1];
+      k.mekar += ((diNama ? 1 : 0) - k.mekar) * (1 - Math.exp(-dt / 140));
+      const m = k.mekar;
+      // Berbaris: yang pertama mengejar penunjuk, sisanya mengejar yang di depannya.
+      const bx = depan ? depan.x - 9 : x + 16;
+      const by = depan ? depan.y + 15 : y + 18;
+      const a = 1 - Math.exp(-dt / (k.jeda * m + (depan ? 75 : 60) * (1 - m)));
+      const vx = ((bx + (x + k.dx - bx) * m - k.x) * a) / dt;
+      const vy = ((by + (y + k.dy - by) * m - k.y) * a) / dt;
       k.x += vx * dt;
       k.y += vy * dt;
       const laju = Math.hypot(vx, vy);
-      k.c.gambar({ x: k.x, y: k.y, tampak: 1, arah: Math.atan2(vy, vx), ekor: Math.min(120, laju * 70), terang: Math.min(1, Math.max(0, (laju - 0.05) / 0.4)) });
-    }
+      k.c.gambar({
+        x: k.x, y: k.y, tampak: i < 4 ? 1 : m, skala: 0.92 + 0.08 * m - (depan ? 0.12 * i * (1 - m) : 0),
+        arah: Math.atan2(vy, vx), ekor: Math.min(120, laju * 70), terang: Math.min(1, Math.max(0, (laju - 0.05) / 0.4)),
+      });
+      if (i > 0) k.c.pil.style.opacity = String(m);
+    });
+    const teks = kawanan[0].mekar > 0.5 ? PENGIKUT[0].label : label;
+    const pil = kawanan[0].c.pil;
+    if (teks) pil.textContent = teks;
+    pil.style.opacity = teks ? '1' : '0';
     bingkai = requestAnimationFrame(langkah);
   };
   const mulai = () => {
@@ -56,7 +73,7 @@ export function pasangPengikut(area: HTMLElement, seret: Seret) {
     clearTimeout(tHenti);
     if (!lapis.isConnected) {
       document.body.append(lapis);
-      for (const k of kawanan) Object.assign(k, { x, y });
+      for (const k of kawanan) Object.assign(k, { x, y, mekar: diNama ? 1 : 0 });
       lalu = performance.now();
       bingkai = requestAnimationFrame(langkah);
       void lapis.offsetWidth;
@@ -74,15 +91,20 @@ export function pasangPengikut(area: HTMLElement, seret: Seret) {
     }, 420);
   };
 
-  area.addEventListener('pointermove', (e) => {
+  document.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
+    const di = e.target instanceof Element ? e.target : null;
+    // Jangan menutupi angka yang sedang diketik atau formulir.
+    if (di?.closest('input, dialog')) return berhenti();
     x = e.clientX;
     y = e.clientY;
+    diNama = !!di && area.contains(di);
+    label = di?.closest<HTMLElement>('[data-cursor]')?.dataset.cursor ?? '';
     mulai();
     clearTimeout(tDiam);
     tDiam = setTimeout(berhenti, 1600);
   }, { signal });
-  area.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && berhenti(), { signal });
+  document.documentElement.addEventListener('mouseleave', berhenti, { signal });
 
   let tTahan: ReturnType<typeof setTimeout> | undefined;
   let awal = { x: 0, y: 0 };
@@ -94,6 +116,7 @@ export function pasangPengikut(area: HTMLElement, seret: Seret) {
     y = awal.y = e.touches[0].clientY;
     tTahan = setTimeout(() => {
       ditahan = true;
+      diNama = true;
       seret.ambil(awal.x, awal.y);
       mulai();
     }, 220);
