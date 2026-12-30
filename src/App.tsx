@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Alur } from './Alur';
+import { HIJAU, Kotak, KUNING, LANGIT, MERAH } from './Balok';
 import { konten, type Catatan, type Pekerjaan } from './content';
 import foto from './foto.jpg';
 import { pasangPengikut } from './intro/ikuti';
+import { pasangParalaks } from './paralaks';
 import { putarLagi } from './intro/intro';
 import { pasangSeret } from './intro/seret';
 import { Kontak, tautanWhatsApp } from './Kontak';
@@ -16,6 +18,7 @@ const BAGIAN = [
 ] as const;
 
 export function App() {
+  useEffect(pasangParalaks, []);
   return (
     <>
       <a className="lompat" href="#isi">Langsung ke isi</a>
@@ -23,6 +26,7 @@ export function App() {
       <main id="isi">
         <Profil />
         <Alur />
+        <div className="sela" aria-hidden="true"><Kotak w={KUNING} dalam={1.5} kelas="s1" /><Kotak w={MERAH} dalam={0.7} kelas="s2" /></div>
         <Pengalaman />
         <CekStok />
         <Kontak />
@@ -88,6 +92,10 @@ function Profil() {
   const [kini, lalu] = konten.pekerjaan;
   return (
     <section id="profil" className="lebar profil" aria-labelledby="nama">
+      <Kotak w={LANGIT} dalam={0.4} kelas="p1" />
+      <Kotak w={MERAH} dalam={0.75} kelas="p2" />
+      <Kotak w={HIJAU} dalam={1.1} kelas="p3" />
+      <Kotak w={KUNING} dalam={1.7} kelas="p4" />
       <div ref={area} className="area-nama">
         <h1 id="nama">
           <span className="layar-pembaca">{konten.nama.depan} {konten.nama.belakang}</span>
@@ -172,7 +180,7 @@ function SatuPekerjaan({ p }: { p: Pekerjaan }) {
   const [buka, setBuka] = useState(false);
   const id = `poin-${p.id}`;
   return (
-    <li className="pekerjaan">
+    <li className="pekerjaan" data-cursor={p.perusahaanSingkat}>
       <div>
         <h3>{p.jabatan}</h3>
         <p>{p.perusahaan}, {p.kota}</p>

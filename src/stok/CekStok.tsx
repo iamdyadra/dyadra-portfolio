@@ -70,7 +70,7 @@ export function CekStok() {
 
   const cocok = barang.filter((b) => selisih(b) === 0).length;
   return (
-    <section id="cek-stok" className="lebar" aria-labelledby="judul-stok">
+    <section id="cek-stok" data-cursor="Stock card" className="lebar" aria-labelledby="judul-stok">
       <h2 id="judul-stok" className="judul">Cek stok</h2>
       <div className="stok-atas">
         <p>Coba cara Dyadra mencocokkan stok. Ubah stok fisik, selisih dan akurasinya langsung dihitung. Datanya hanya tersimpan di browser ini.</p>

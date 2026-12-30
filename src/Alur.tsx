@@ -1,26 +1,7 @@
 import { useState } from 'react';
+import { ABU, Balok, HIJAU, KUNING, LANGIT, MERAH, poligon, PUTIH, TINTA, titik } from './Balok';
 import { konten, type Langkah } from './content';
 
-/** Denah isometrik. x ke kanan bawah, y ke kiri bawah, z ke atas. */
-const U = 40;
-const titik = (x: number, y: number, z = 0): [number, number] => [(x - y) * 0.866 * U, (x + y) * 0.5 * U - z * U];
-const poligon = (...t: [number, number][]) => t.map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ');
-
-const PUTIH = '#FFFFFF', KUNING = '#FFC400', HIJAU = '#12B76A', MERAH = '#F04438', LANGIT = '#53B1FD', TINTA = '#0A1B3D', ABU = '#DCE3EE';
-
-/** Balok: sisi atas terang, kiri sedang, kanan gelap. */
-function Balok({ x, y, z = 0, p, l, t, w }: { x: number; y: number; z?: number; p: number; l: number; t: number; w: string }) {
-  const [X, Y, Z] = [x + p, y + l, z + t];
-  const kiri = poligon(titik(x, Y, z), titik(X, Y, z), titik(X, Y, Z), titik(x, Y, Z));
-  const kanan = poligon(titik(X, y, z), titik(X, Y, z), titik(X, Y, Z), titik(X, y, Z));
-  return (
-    <g>
-      <polygon points={poligon(titik(x, y, Z), titik(X, y, Z), titik(X, Y, Z), titik(x, Y, Z))} fill={w} />
-      <polygon points={kiri} fill={w} /><polygon points={kiri} fill={TINTA} opacity={0.14} />
-      <polygon points={kanan} fill={w} /><polygon points={kanan} fill={TINTA} opacity={0.32} />
-    </g>
-  );
-}
 const Lantai = ({ x, y, p, l, w, o = 1 }: { x: number; y: number; p: number; l: number; w: string; o?: number }) => (
   <polygon points={poligon(titik(x, y), titik(x + p, y), titik(x + p, y + l), titik(x, y + l))} fill={w} opacity={o} />
 );
@@ -107,7 +88,7 @@ export function Alur() {
   const [fx, fy] = titik(tempat.forklift, 2.35);
   const [cx, cy] = titik(...tempat.cursor);
   return (
-    <section id="alur" className="alur" aria-labelledby="judul-alur">
+    <section id="alur" className="alur" aria-labelledby="judul-alur" data-cursor="Forklift">
       <div className="lebar alur-isi">
         <div className="alur-teks">
           <h2 id="judul-alur" className="judul">Pekerjaan saya di gudang</h2>
@@ -128,7 +109,7 @@ export function Alur() {
             ))}
           </ol>
         </div>
-        <svg className="denah" viewBox="-155 -85 620 430" aria-hidden="true">
+        <svg className="denah" data-dalam="0.35" viewBox="-155 -85 620 430" aria-hidden="true">
           <Lantai x={-0.4} y={-0.3} p={13.2} l={4.1} w="#2A66EE" />
           {/* Marka lantai jalur forklift */}
           <Lantai x={-0.4} y={1.95} p={13.2} l={0.07} w={KUNING} />

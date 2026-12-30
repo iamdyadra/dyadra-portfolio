@@ -1,6 +1,6 @@
 import { buatCursor } from './cursor';
 import {
-  buatAdegan, keadaanBawaan, keadaanCaret, keadaanCursor, keadaanNama, tepiBiru, tirai, WAKTU, type BlokNama,
+  bobotNama, buatAdegan, keadaanBawaan, keadaanCaret, keadaanCursor, keadaanGapura, keadaanNama, tepiBiru, tirai, WAKTU, type BlokNama,
 } from './linimasa';
 
 export type Mode = 'penuh' | 'singkat' | 'pudar';
@@ -36,6 +36,31 @@ function ukurJudul(): BlokNama & { x: number; y: number } {
     h: Math.max(...huruf.map((g) => g.y + g.h)) - y,
     huruf: huruf.map((g) => ({ ...g, x: g.x - x, y: g.y - y })),
   };
+}
+
+/** Satu gapura: rak berisi kotak di kiri dan kanan, lampu di atas. */
+function gambarGapura(W: number, H: number, ke: number) {
+  const lebar = Math.max(W * 0.17, 60);
+  const [atas, bawah, tingkat] = [H * 0.08, H * 0.92, 4];
+  const tinggi = (bawah - atas) / tingkat;
+  let isi = `<rect x="${W * 0.4}" y="${H * 0.03}" width="${W * 0.2}" height="5" rx="2" fill="#fff" opacity=".75"/>`;
+  for (const sisi of [0, 1]) {
+    const x0 = sisi ? W - lebar : 0;
+    for (let n = 0; n < tingkat; n++) {
+      const dasar = atas + (n + 1) * tinggi;
+      for (let k = 0; k < 2; k++) {
+        const acak = (ke * 7 + sisi * 3 + n * 5 + k * 2) % 9;
+        if (acak === 4) continue;
+        const w = lebar * 0.4;
+        const h = tinggi * (0.42 + (acak % 3) * 0.13);
+        const x = x0 + lebar * 0.07 + k * lebar * 0.46;
+        isi += `<rect x="${x}" y="${dasar - h - 3}" width="${w}" height="${h}" rx="2" fill="${WARNA[acak % WARNA.length]}"/><rect x="${x + w * 0.4}" y="${dasar - h - 3}" width="${w * 0.2}" height="${h}" fill="#0A1B3D" opacity=".13"/>`;
+      }
+      isi += `<rect x="${x0}" y="${dasar - 3}" width="${lebar}" height="5" fill="#DCE3EE"/>`;
+    }
+    for (const x of [x0, x0 + lebar - 5]) isi += `<rect x="${x}" y="${atas}" width="5" height="${bawah - atas}" fill="#0A1B3D"/>`;
+  }
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${isi}</svg>`;
 }
 
 /** Dipanggil sekali saat halaman dibuka. Versinya sudah dipilih skrip kecil di index.html. */
@@ -118,7 +143,17 @@ async function jalankan(mode: Mode) {
   const namaTinta = buat('nama tinta', lapis, letakNama);
   const jendela = buat('jendela', lapis);
   const isi = buat('isi', jendela);
-  const namaPutih = buat('nama', isi, letakNama);
+  const jumlahGapura = lengkap ? (hemat ? 4 : 7) : 0;
+  const lantai = lengkap ? buat('lantai', isi) : null;
+  if (lantai)
+    lantai.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><path d="M${W * 0.497} ${H * 0.5}L${W * 0.2} ${H}h${W * 0.022}L${W * 0.499} ${H * 0.5}zM${W * 0.503} ${H * 0.5}L${W * 0.8} ${H}h${-W * 0.022}L${W * 0.501} ${H * 0.5}z" fill="#FFC400"/></svg>`;
+  const gapura = Array.from({ length: jumlahGapura }, (_, i) => {
+    const el = buat('gapura', isi);
+    el.innerHTML = gambarGapura(W, H, i);
+    return el;
+  });
+  const lapisNama = buat('isi', isi);
+  const namaPutih = buat('nama', lapisNama, letakNama);
   const huruf = a.huruf.map((g) => {
     const kotak = { left: px(g.x), top: px(g.y), width: px(g.w), height: px(g.h), fontSize: px(g.ukuran), lineHeight: px(g.h) };
     buat('huruf', namaTinta, kotak).textContent = g.huruf;
@@ -127,15 +162,43 @@ async function jalankan(mode: Mode) {
     return { el, pilih: lengkap ? buat('seleksi', el) : null };
   });
   const caret = buat('caret', lapis);
+  const lapisKawanan = buat('isi', lapis);
   const kawanan = lengkap
     ? a.cursor.map((k) => {
         const c = buatCursor(k.label, k.warna);
-        lapis.append(c.el);
+        lapisKawanan.append(c.el);
         return c;
       })
     : [];
 
+  // Parallax: lapisan dekat bergeser lebih jauh dari yang jauh. Tanpa mouse, kamera berayun pelan sendiri.
+  const arah = { x: 0, y: 0 };
+  const intip = { x: 0, y: 0 };
+  let adaMouse = false;
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    adaMouse = true;
+    arah.x = (e.clientX / W) * 2 - 1;
+    arah.y = (e.clientY / H) * 2 - 1;
+  }, { signal: lepas.signal, passive: true });
+
   const gambar = (t: number) => {
+    if (lengkap) {
+      if (!adaMouse) Object.assign(arah, { x: Math.sin(t / 620) * 0.6, y: Math.cos(t / 800) * 0.35 });
+      intip.x += (arah.x - intip.x) * 0.09;
+      intip.y += (arah.y - intip.y) * 0.09;
+      gapura.forEach((el, i) => {
+        const g = keadaanGapura(i, jumlahGapura, t);
+        el.style.opacity = String(g.tampak);
+        el.style.zIndex = String(Math.round(100 - g.jarak * 10));
+        geser(el, { x: -intip.x * W * 0.045 * g.skala, y: -intip.y * H * 0.035 * g.skala, skala: g.skala });
+      });
+      lantai!.style.opacity = String(0.7 * Math.min(1, t / 250) * (1 - 0.6 * Math.min(1, t / WAKTU.cincin)));
+      const b = bobotNama(t);
+      const maju = { x: intip.x * 14 * b, y: intip.y * 10 * b };
+      geser(lapisNama, maju);
+      geser(lapisKawanan, maju);
+    }
     elTirai.style.opacity = String(tirai(t));
     const n = keadaanNama(a, tujuan, t);
     geser(namaTinta, n);
@@ -149,7 +212,7 @@ async function jalankan(mode: Mode) {
     caret.style.transform = `translate3d(${c.x}px,${c.y - H / 2}px,0) scaleY(${c.panjang})`;
     if (!lengkap) return;
     kawanan.forEach((k, i) => k.gambar(keadaanCursor(a.cursor[i], t)));
-    if (t > WAKTU.memanjang) return;
+    if (t > WAKTU.memanjang + 100) return;
     for (const k of a.cursor) {
       const b = keadaanBawaan(k, t);
       for (const i of k.bawa) {
