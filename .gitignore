@@ -2,3 +2,5 @@ node_modules/
 dist/
 .ssr/
 pratinjau.html
+.vercel
+.env*
