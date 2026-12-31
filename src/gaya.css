@@ -179,7 +179,8 @@ dialog .aksi { margin-top: 1.5rem; }
 html[data-intro] #intro { display: block; }
 #intro:not(:empty) { background: none; }
 #intro > *, .isi, .isi > * { position: absolute; }
-.lantai, .gapura { inset: 0; opacity: 0; }
+.lantai { inset: 0; }
+.lantai, .gapura { opacity: 0; }
 .gapura { will-change: transform, opacity; }
 .lantai svg, .gapura svg { display: block; }
 #intro .isi > .isi { z-index: 200; }

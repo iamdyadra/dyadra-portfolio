@@ -38,14 +38,23 @@ function ukurJudul(): BlokNama & { x: number; y: number } {
   };
 }
 
-/** Satu gapura: rak berisi kotak di kiri dan kanan, lampu di atas. */
+/**
+ * Satu gapura: rak kiri, rak kanan, dan lampu. Tiap bagian menjadi lapisan kecil sendiri, bukan satu gambar
+ * selebar layar, karena lapisan besar yang isinya kosong tetap berat digambar di Safari.
+ * Titik pusat skalanya sama, yaitu tengah layar, jadi ketiganya tetap bergerak sebagai satu benda.
+ */
 function gambarGapura(W: number, H: number, ke: number) {
   const lebar = Math.max(W * 0.17, 60);
   const [atas, bawah, tingkat] = [H * 0.08, H * 0.92, 4];
   const tinggi = (bawah - atas) / tingkat;
-  let isi = `<rect x="${W * 0.4}" y="${H * 0.03}" width="${W * 0.2}" height="5" rx="2" fill="#fff" opacity=".75"/>`;
+  const potong = (x: number, y: number, w: number, h: number, isi: string) => ({
+    x, y, pusat: `${W / 2 - x}px ${H / 2 - y}px`,
+    svg: `<svg width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}">${isi}</svg>`,
+  });
+  const bagian = [potong(W * 0.4, H * 0.03, W * 0.2, 5, `<rect x="${W * 0.4}" y="${H * 0.03}" width="${W * 0.2}" height="5" rx="2" fill="#fff" opacity=".75"/>`)];
   for (const sisi of [0, 1]) {
     const x0 = sisi ? W - lebar : 0;
+    let isi = '';
     for (let n = 0; n < tingkat; n++) {
       const dasar = atas + (n + 1) * tinggi;
       for (let k = 0; k < 2; k++) {
@@ -59,8 +68,9 @@ function gambarGapura(W: number, H: number, ke: number) {
       isi += `<rect x="${x0}" y="${dasar - 3}" width="${lebar}" height="5" fill="#DCE3EE"/>`;
     }
     for (const x of [x0, x0 + lebar - 5]) isi += `<rect x="${x}" y="${atas}" width="5" height="${bawah - atas}" fill="#0A1B3D"/>`;
+    bagian.push(potong(x0, atas, lebar, bawah - atas + 2, isi));
   }
-  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${isi}</svg>`;
+  return bagian;
 }
 
 /** Dipanggil sekali saat halaman dibuka. Versinya sudah dipilih skrip kecil di index.html. */
@@ -148,9 +158,11 @@ async function jalankan(mode: Mode) {
   if (lantai)
     lantai.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><path d="M${W * 0.497} ${H * 0.5}L${W * 0.2} ${H}h${W * 0.022}L${W * 0.499} ${H * 0.5}zM${W * 0.503} ${H * 0.5}L${W * 0.8} ${H}h${-W * 0.022}L${W * 0.501} ${H * 0.5}z" fill="#FFC400"/></svg>`;
   const gapura = Array.from({ length: jumlahGapura }, (_, i) => {
-    const el = buat('gapura', isi);
-    el.innerHTML = gambarGapura(W, H, i);
-    return el;
+    return gambarGapura(W, H, i).map((g) => {
+      const el = buat('gapura', isi, { left: px(g.x), top: px(g.y), transformOrigin: g.pusat });
+      el.innerHTML = g.svg;
+      return el;
+    });
   });
   const lapisNama = buat('isi', isi);
   const namaPutih = buat('nama', lapisNama, letakNama);
@@ -187,11 +199,18 @@ async function jalankan(mode: Mode) {
       if (!adaMouse) Object.assign(arah, { x: Math.sin(t / 620) * 0.6, y: Math.cos(t / 800) * 0.35 });
       intip.x += (arah.x - intip.x) * 0.09;
       intip.y += (arah.y - intip.y) * 0.09;
-      gapura.forEach((el, i) => {
+      gapura.forEach((bagian, i) => {
         const g = keadaanGapura(i, jumlahGapura, t);
-        el.style.opacity = String(g.tampak);
-        el.style.zIndex = String(Math.round(100 - g.jarak * 10));
-        geser(el, { x: -intip.x * W * 0.045 * g.skala, y: -intip.y * H * 0.035 * g.skala, skala: g.skala });
+        // Lewat skala ini rak dan lampunya sudah di luar layar, jadi tidak perlu digambar.
+        const terlihat = g.tampak > 0.004 && g.skala < 1.9;
+        const letak = { x: -intip.x * W * 0.045 * g.skala, y: -intip.y * H * 0.035 * g.skala, skala: g.skala };
+        for (const el of bagian) {
+          el.style.visibility = terlihat ? 'visible' : 'hidden';
+          if (!terlihat) continue;
+          el.style.opacity = String(g.tampak);
+          el.style.zIndex = String(Math.round(100 - g.jarak * 10));
+          geser(el, letak);
+        }
       });
       lantai!.style.opacity = String(0.7 * Math.min(1, t / 250) * (1 - 0.6 * Math.min(1, t / WAKTU.cincin)));
       const b = bobotNama(t);
