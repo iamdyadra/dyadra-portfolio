@@ -49,12 +49,15 @@ satu = satu.replace(/<script type="module"[^>]*src="\.\/([^"]+)"[^>]*><\/script>
   js = readFileSync(join(akar, 'dist', p), 'utf8');
   return '';
 });
-// Alamat foto di dalam skrip juga diganti, supaya sama dengan isi halaman.
-const foto = /src="\.\/(assets\/foto[^"]+\.jpg)/.exec(satu)[1];
-const uriFoto = dataUri(foto);
-js = js.replace(/(["'`])(?:\.\/|\/)?(?:assets\/)?foto-[\w-]+\.jpg\1/g, `$1${uriFoto}$1`).replace(/<\/script/g, '<\\/script');
+// Alamat gambar di dalam skrip juga diganti, supaya sama dengan isi halaman.
+for (const [, nama] of new Set([...satu.matchAll(/src="\.\/assets\/([^"]+\.jpg)"/g)])) {
+  const uri = dataUri(`assets/${nama}`);
+  const pola = nama.replace(/[.]/g, '\\.');
+  js = js.replace(new RegExp(`(["'\`])(?:\\./|/)?(?:assets/)?${pola}\\1`, 'g'), (_, k) => `${k}${uri}${k}`);
+  satu = satu.replaceAll(`src="./assets/${nama}"`, () => `src="${uri}"`);
+}
+js = js.replace(/<\/script/g, '<\\/script');
 satu = satu
-  .replace(/src="\.\/assets\/foto[^"]+"/g, () => `src="${uriFoto}"`)
   .replace('href="./favicon.png"', () => `href="${dataUri('favicon.png')}"`)
   .replace('</body>', () => `<script type="module">${js}</script></body>`);
 writeFileSync(join(akar, 'pratinjau.html'), satu);

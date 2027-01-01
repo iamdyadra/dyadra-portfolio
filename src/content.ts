@@ -26,6 +26,16 @@ export type Catatan = {
 /** Satu langkah di denah gudang. poin menunjuk ke poin pekerjaan yang sudah ada: [id pekerjaan, nomor poin mulai 0]. */
 export type Langkah = { id: 'terima' | 'simpan' | 'cocokkan' | 'kirim'; nama: string; poin: [string, number][] };
 
+export type Proyek = {
+  nama: string;
+  /** Jenis pengerjaan, misalnya proyek belajar atau tugas kelompok. */
+  jenis: string;
+  teknologi: string;
+  isi: string;
+  poin?: string[];
+  kode: string;
+};
+
 export type Konten = {
   situs: { judul: string; deskripsi: string; alamat: string };
   nama: { depan: string; belakang: string };
@@ -37,6 +47,9 @@ export type Konten = {
   pelatihan: Catatan[];
   pendidikan: Catatan[];
   organisasi: Catatan[];
+  /** Yang pertama tampil besar dengan gambar. Hanya repo publik. */
+  proyek: Proyek[];
+  github: string;
   kontak: {
     lokasi: string;
     whatsapp: { nomor: string; tampil: string; pesan: string };
@@ -146,6 +159,35 @@ export const konten: Konten = {
       periode: 'September 2017 sampai Maret 2019',
     },
   ],
+  proyek: [
+    {
+      nama: 'Sistem pengadaan koperasi',
+      jenis: 'Proyek belajar',
+      teknologi: 'PHP, MySQL',
+      isi: 'Aplikasi web untuk mencatat barang, stok, dan transaksi pengadaan di koperasi pegawai. Setiap perubahan stok tercatat bersama waktu dan petugasnya.',
+      poin: [
+        'Barang masuk dicatat dengan jumlah dan nomor surat jalan.',
+        'Hasil hitung fisik dibandingkan dengan stok sistem, lalu selisihnya dicatat sebagai koreksi.',
+        'Laporan stok per periode bisa dicetak atau diunduh sebagai CSV.',
+      ],
+      kode: 'https://github.com/iamdyadra/procurement-system',
+    },
+    {
+      nama: 'Verifikasi klaim perbaikan kendaraan',
+      jenis: 'Purwarupa',
+      teknologi: 'PHP, MySQL, Solidity',
+      isi: 'Melacak tiap part dari disetujui, dipesan, dikirim, diterima, sampai terpasang. Tagihan ke asuransi ditolak kalau ada part yang jejaknya belum lengkap.',
+      kode: 'https://github.com/iamdyadra/verifikasi-klaim',
+    },
+    {
+      nama: 'Data pasien',
+      jenis: 'Tugas kelompok',
+      teknologi: 'Java, SQLite',
+      isi: 'Aplikasi Android untuk mencatat, mencari, dan mengubah data pasien yang tersimpan di perangkat.',
+      kode: 'https://github.com/iamdyadra/Data-Pasien-app',
+    },
+  ],
+  github: 'https://github.com/iamdyadra',
   kontak: {
     lokasi: 'Tangerang, Banten',
     whatsapp: {
