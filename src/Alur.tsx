@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ABU, Balok, HIJAU, KUNING, LANGIT, MERAH, poligon, PUTIH, TINTA, titik } from './Balok';
 import { konten, type Langkah } from './content';
 
-const Lantai = ({ x, y, p, l, w, o = 1 }: { x: number; y: number; p: number; l: number; w: string; o?: number }) => (
+export const Lantai = ({ x, y, p, l, w, o = 1 }: { x: number; y: number; p: number; l: number; w: string; o?: number }) => (
   <polygon points={poligon(titik(x, y), titik(x + p, y), titik(x + p, y + l), titik(x, y + l))} fill={w} opacity={o} />
 );
 
@@ -57,7 +57,7 @@ function Meja({ x }: { x: number }) {
   );
 }
 
-function Forklift({ muat }: { muat: boolean }) {
+export function Forklift({ muat }: { muat: boolean }) {
   return (
     <g>
       <Balok x={-0.95} y={0} p={0.95} l={0.7} t={0.16} w={TINTA} />

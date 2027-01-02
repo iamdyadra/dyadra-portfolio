@@ -26,6 +26,9 @@ export type Catatan = {
 /** Satu langkah di denah gudang. poin menunjuk ke poin pekerjaan yang sudah ada: [id pekerjaan, nomor poin mulai 0]. */
 export type Langkah = { id: 'terima' | 'simpan' | 'cocokkan' | 'kirim'; nama: string; poin: [string, number][] };
 
+/** Kasus kerja nyata. pekerjaan menunjuk ke id pekerjaan. Jangan menambah angka yang tidak ada catatannya. */
+export type Kasus = { id: 'layout' | 'spreadsheet'; pekerjaan: string; judul: string; masalah: string; tindakan: string; hasil: string };
+
 export type Proyek = {
   nama: string;
   /** Jenis pengerjaan, misalnya proyek belajar atau tugas kelompok. */
@@ -44,6 +47,7 @@ export type Konten = {
   kemampuan: { kelompok: string; isi: string[] }[];
   alur: Langkah[];
   pekerjaan: Pekerjaan[];
+  kasus: Kasus[];
   pelatihan: Catatan[];
   pendidikan: Catatan[];
   organisasi: Catatan[];
@@ -133,6 +137,24 @@ export const konten: Konten = {
         'Memastikan penempatan barang sesuai layout dan aturan penyimpanan.',
         'Memastikan pengiriman dan penerimaan sesuai jadwal.',
       ],
+    },
+  ],
+  kasus: [
+    {
+      id: 'layout',
+      pekerjaan: 'mitsuba',
+      judul: 'Menata ulang layout raw material',
+      masalah: 'Layout raw material untuk produksi belum tertata, sehingga barang sulit diambil dan dihitung.',
+      tindakan: 'Mengatur ulang penempatan barang serapi mungkin, dengan akses forklift sebagai acuan.',
+      hasil: 'Forklift lebih mudah mengambil barang, dan stock opname jadi lebih mudah.',
+    },
+    {
+      id: 'spreadsheet',
+      pekerjaan: 'zyrexindo',
+      judul: 'Memindahkan input Excel ke spreadsheet bersama',
+      masalah: 'Data masih diinput manual di Excel.',
+      tindakan: 'Memindahkan input ke spreadsheet online, lalu merapikan datanya.',
+      hasil: 'Tim bisa memantau data yang sama lewat satu tautan.',
     },
   ],
   pelatihan: [

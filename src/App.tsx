@@ -7,6 +7,7 @@ import { pasangPengikut } from './intro/ikuti';
 import { pasangParalaks } from './paralaks';
 import { putarLagi } from './intro/intro';
 import { pasangSeret } from './intro/seret';
+import { Kasus } from './Kasus';
 import { Proyek } from './Proyek';
 import { Kontak, tautanWhatsApp } from './Kontak';
 import { CekStok } from './stok/CekStok';
@@ -30,6 +31,7 @@ export function App() {
         <Alur />
         <div className="sela" aria-hidden="true"><Kotak w={KUNING} dalam={1.5} kelas="s1" /><Kotak w={MERAH} dalam={0.7} kelas="s2" /></div>
         <Pengalaman />
+        <Kasus />
         <CekStok />
         <Proyek />
         <Kontak />

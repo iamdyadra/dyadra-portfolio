@@ -311,6 +311,30 @@ foreignObject.kiri { text-align: right; }
 
 /* Cetak: halaman ini sekaligus jadi CV satu atau dua lembar A4 */
 @page { size: A4; margin: 12mm 15mm; }
+/* Kasus kerja: gambar sebelum dan sesudah */
+.daftar-kasus { display: grid; gap: 3.5rem; }
+.kasus { display: grid; gap: 1.5rem; }
+.kasus h3 { font-size: 1.5rem; }
+.uraian { display: grid; gap: 1rem; margin-top: 1.25rem; }
+.uraian dt { color: var(--sekunder); }
+.uraian dd { max-width: 34rem; }
+.uraian .hasil dd { font-size: 1.25rem; line-height: 1.4; font-weight: 600; }
+.gambar-kasus { margin: 0; border-radius: 20px; background: var(--permukaan); padding: 1rem; overflow: hidden; }
+.gambar-kasus > svg { display: block; width: 100%; height: auto; }
+.pilihan { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+.pilihan button { min-height: 3rem; padding: 0.625rem 1.25rem; border: 1px solid #8692a8; border-radius: 12px; background: #fff; font-weight: 600; }
+.pilihan button[aria-pressed='true'] { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+.pilihan .redup { margin-left: auto; }
+.pindah { transition: transform 0.9s cubic-bezier(0.5, 0, 0.15, 1); }
+.baris-data { transform-box: fill-box; transform-origin: left; transition: transform 0.7s 0.3s cubic-bezier(0.5, 0, 0.15, 1); }
+.pemantau { transition: transform 0.7s 0.5s cubic-bezier(0.3, 0, 0.1, 1), opacity 0.3s 0.5s; }
+@media (min-width: 60rem) {
+  .daftar-kasus { gap: 5rem; }
+  .kasus { grid-template-columns: 5fr 7fr; gap: 3.5rem; align-items: center; }
+  .gambar-kasus { padding: 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .pindah, .baris-data, .pemantau { transition: none; } }
+
 /* Proyek */
 .proyek-utama { display: grid; gap: 1.5rem; }
 .proyek-utama h3 { font-size: 1.5rem; }
@@ -335,7 +359,7 @@ foreignObject.kiri { text-align: right; }
 
 @media print {
   html { font-size: 9pt; }
-  .navigasi, .aksi, .petunjuk, .alur, #cek-stok, #proyek, .kecil, .kaki, .garis-gulir, .tombol-poin, #intro, .pengikut, .kotak3d, #judul-kontak { display: none !important; }
+  .navigasi, .aksi, .petunjuk, .alur, #cek-stok, #proyek, #kasus, .kecil, .kaki, .garis-gulir, .tombol-poin, #intro, .pengikut, .kotak3d, #judul-kontak { display: none !important; }
   main { display: flex; flex-direction: column; }
   main > section { padding: 0 !important; margin: 0 0 1.75rem; max-width: none; }
   .profil { order: 0; display: grid; grid-template-columns: 1fr auto; column-gap: 2rem; }
